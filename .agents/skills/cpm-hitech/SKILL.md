@@ -2,7 +2,7 @@
 name: cpm-hitech
 description: >
   Run the native Hi-Tech Z80 C compiler on RC2014 CP/M. The driver is C.COM
-  (V3.09-21). Z80 only. 8085 is excluded. Use when the user runs /cpm-hitech,
+  (V3.09-15). Z80 only. 8085 is excluded. Use when the user runs /cpm-hitech,
   or asks to compile C on the CP/M host with Hi-Tech, C.COM, LINQ, or the
   H: compiler set.
 ---
@@ -11,15 +11,17 @@ description: >
 
 This is the native CP/M-80 compiler. It requires a Z80. Do not run it on an 8085 ROM. Do not build the same sources with z88dk `-clib=8085` and treat that product as this compiler.
 
-The command is `C`. The file is `H:C.COM`. The sign-on is `Hi-Tech Z80 C Compiler (CP/M-80) V3.09-21`. On a CPU that is not a Z80 the program prints `This CP/M program requires a Z80 CPU.` and stops.
+The command is `C`. The file is `H:C.COM`. The sign-on is `Hi-Tech Z80 C Compiler (CP/M-80) V3.09-15`. On a CPU that is not a Z80 the program prints `This CP/M program requires a Z80 CPU.` and stops.
 
-`C.COM` is the dist image `C309-21.COM` (26752 bytes, 209 records). When `C.COM` is absent, copy that image:
+`C.COM` is not on the container. Copy the v3.09-15 driver:
 
 ```
-PIP H:C.COM=H:C309-21.COM
+PIP H:C.COM=H:C309-15.COM
 ```
 
-`C309.COM` and `C-ORIG.COM` are the older V3.09 driver (19456 bytes, 152 records). Do not install either file as `C.COM`.
+`C309-15.COM` is 25728 bytes, 201 records. `C309.COM` is the older V3.09 driver (19456 bytes, 152 records). Do not install `C309.COM` as `C.COM`.
+
+`LIBC.LIB` and `LIBF.LIB` are the repaired libraries. The repair list is in `CPM Drives/README.md`.
 
 ## Files on H:
 
@@ -144,7 +146,7 @@ After a good compile the driver deletes `$CTMP1.$$$` through `$CTMP5.$$$`, `$L.O
 ## Do not
 
 - Do not compile on an 8085 machine. This driver requires a Z80.
-- Do not install `C309.COM` or `C-ORIG.COM` as `C.COM`.
+- Do not install `C309.COM` as `C.COM`.
 - Do not type `LINK`. The linker on this disk is `LINQ`.
 - Do not omit `-IH:` for a system header. The default prefix `0:A:` does not hold the H: headers.
 - Do not put `-LF` anywhere except the end of the line.
