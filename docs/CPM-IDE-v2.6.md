@@ -1,6 +1,6 @@
 # CP/M-IDE v2.6
 
-v2.6 is the ROM that mounts container files. A container file is a FAT file that holds one CP/M drive. Tag `cpm-ide-v2.6` is commit `f093809`. Branch `cpm-ide-2.6` is that release, and it is where a later fix to that ROM belongs. The current ROM mounts directories. This note is the v2.6 procedure, kept so the container files in [CPM Drives](../CPM%20Drives) still have a manual.
+v2.6 is the ROM that mounts container files. A container file is a FAT file that holds one CP/M drive. Tag `cpm-ide-v2.6` is the tip of branch `cpm-ide-2.6`. That branch is where a fix to that ROM belongs. The current ROM mounts directories. This note is the v2.6 procedure, kept so the container files in [CPM Drives](../CPM%20Drives) still have a manual.
 
 Hardware, the serial modules, and the HEX files are in [Hardware](hardware.md). Those parts did not change with the disk. What changed is the meaning of a drive.
 
