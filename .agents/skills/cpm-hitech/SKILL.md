@@ -2,7 +2,7 @@
 name: cpm-hitech
 description: >
   Run the native Hi-Tech Z80 C compiler on RC2014 CP/M. The driver is C.COM
-  (V3.09-15). Z80 only. 8085 is excluded. Use when the user runs /cpm-hitech,
+  (V3.09-21). Z80 only. 8085 is excluded. Use when the user runs /cpm-hitech,
   or asks to compile C on the CP/M host with Hi-Tech, C.COM, LINQ, or the
   H: compiler set.
 ---
@@ -11,15 +11,15 @@ description: >
 
 This is the native CP/M-80 compiler. It requires a Z80. Do not run it on an 8085 ROM. Do not build the same sources with z88dk `-clib=8085` and treat that product as this compiler.
 
-The command is `C`. The file is `H:C.COM`. The sign-on is `Hi-Tech Z80 C Compiler (CP/M-80) V3.09-15`. On a CPU that is not a Z80 the program prints `This CP/M program requires a Z80 CPU.` and stops.
+The command is `C`. The file is `H:C.COM`. The sign-on is `Hi-Tech Z80 C Compiler (CP/M-80) V3.09-21`. On a CPU that is not a Z80 the program prints `This CP/M program requires a Z80 CPU.` and stops.
 
-`C.COM` is not on the container. Copy the v3.09-15 driver:
+`C.COM` is not on the container. Copy the v3.09-21 driver:
 
 ```
-PIP H:C.COM=H:C309-15.COM
+PIP H:C.COM=H:C309-21.COM
 ```
 
-`C309-15.COM` is 25728 bytes, 201 records. `C309.COM` is the older V3.09 driver (19456 bytes, 152 records). Do not install `C309.COM` as `C.COM`.
+`C309-21.COM` is 26752 bytes, 209 records. `C309.COM` is the older V3.09 driver (19456 bytes, 152 records). Do not install `C309.COM` as `C.COM`. The compiler passes match tag `v3.09-21`.
 
 `LIBC.LIB` and `LIBF.LIB` are the repaired libraries. The repair list is in `CPM Drives/README.md`.
 

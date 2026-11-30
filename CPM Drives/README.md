@@ -9,7 +9,7 @@ __`ls`__ lists these files when they are stored on the FAT volume. __`cd`__ and 
 
 ```
 ----A 2020/04/26 12:19   8388608  BBCBASIC.CPM
-----A 2026/11/30 19:17   8388608  HITECHC.CPM
+----A 2026/11/30 19:27   8388608  HITECHC.CPM
 ----A 2024/02/26 07:08   8388608  ITDARK.CPM
 ----A 2020/04/26 12:20   8388608  MSBASCOM.CPM
 ----A 2020/04/26 12:20   8388608  MSCOBOL.CPM
@@ -154,7 +154,7 @@ MERGE   .BBC   4k : READ    .ME    4k : SORT    .BBC   4k : SORTREAL.BBC   4k
 ```
 
 ```
-$EXEC   .COM   4k : ASSERT  .H     4k : C309    .COM  20k : C309-15 .COM  28k
+$EXEC   .COM   4k : ASSERT  .H     4k : C309    .COM  20k : C309-21 .COM  28k
 CGEN    .COM  44k : CONIO   .H     4k : CPM     .H     8k : CPP     .COM  28k
 CREF    .COM  20k : CRTCPM  .OBJ   4k : CTYPE   .H     4k : DEBUG   .COM  16k
 DEHUFF  .COM  12k : DRTCPM  .OBJ   4k : ERRNO   .H     4k : EXEC    .H     4k
@@ -170,7 +170,7 @@ UNIXIO  .H     4k : ZAS     .COM  40k
          Drive B0   Files: 50/1192k   Free: 6936k 
 ```
 
-The compiler passes on this container are still v3.09-15. `C309-15.COM` is that driver. `LIBC.LIB`, `LIBF.LIB`, and the headers those libraries use are the repaired copies from [HI-TECH Z80 C](https://github.com/agn453/HI-TECH-Z80-C) on 30 November 2026. `HTC-BIN.LBR` holds the same libraries and headers. `ERRNO.H` and `LOCALE.H` are new on this container. The startup objects are the v3.09-15 copies.
+The compiler passes on this container are v3.09-21. `C309-21.COM` is that driver. `CPP.COM`, `P1.COM`, `CGEN.COM`, `OPTIM.COM`, `ZAS.COM`, `LINQ.COM`, and the other compiler programs match tag `v3.09-21` of [HI-TECH Z80 C](https://github.com/agn453/HI-TECH-Z80-C). Those bytes are unchanged on upstream master. `CRTCPM.OBJ`, `NRTCPM.OBJ`, and `RRTCPM.OBJ` are the v3.09-21 startup objects. `LIBC.LIB`, `LIBF.LIB`, and the headers those libraries use are the later repaired copies. `HTC-BIN.LBR` holds the same programs, libraries, and headers. `ERRNO.H` and `LOCALE.H` are new on this container.
 
 These repairs are in that library:
 
