@@ -33,7 +33,7 @@ The driver runs these passes, in order, through `H:$EXEC.COM`. Each one is start
 CPP.COM  P1.COM  CGEN.COM  OPTIM.COM  ZAS.COM  LINQ.COM
 ```
 
-`OPTIM.COM` runs only when you pass `-O`. For a CP/M `.COM`, `LINQ` writes the image itself (`-C100H`). `OBJTOHEX.COM` is on H: for a manual conversion. A normal `C` command does not run it. The CP/M start-up module is `CRTCPM.OBJ`. The standard library is `LIBC.LIB`. The float library is `LIBF.LIB`. Headers (`STDIO.H` and the other `*.H` files) and the `OPTIONS` file are on H:.
+`OPTIM.COM` runs only when you pass `-O`. For a CP/M `.COM`, `LINQ` writes the image itself (`-C100H`). `OBJTOHEX.COM` is on H: for a manual conversion. A normal `C` command does not run it. The CP/M start-up module is `CRTCPM.OBJ`. The standard library is `LIBC.LIB`. The float library is `LIBF.LIB`. The Am9511A library is `LIB9511.LIB`, with `AM9511.H`. Headers (`STDIO.H` and the other `*.H` files) and the `OPTIONS` file are on H:. `LIBCORIG.LIB` and `LIBFORIG.LIB` are the original libraries. The `.HUF` files are the Huffman source archives. `DEHUFF.COM` extracts one. `HTC-INS.SUB` is a CP/M-Plus install script. `C-ORIG.COM` is the original driver.
 
 The manual calls the linker `LINK`. On this disk the program is `LINQ.COM`. There is no `LINK.COM`. There is no `LIB.COM`. The librarian is `LIBR.COM`.
 
@@ -80,7 +80,15 @@ A program that uses `float` or `double` must search `LIBF.LIB`. Name that file a
 C -V -IH: I:FLOAT.C H:LIBF.LIB
 ```
 
-`-LF` is the short name of the same library. Put `-LF` only at the end, and only when `LIBF.LIB` is on the logged drive or on A:. The driver normally erases the `.OBJ` and the `$CTMP*` files. If an object file remains on H:, erase it. A compile can also leave `$$EXEC.$$$` on the source drive. Erase that file. Leave `$EXEC.COM` on H:.
+`-LF` is the short name of the same library. Put `-LF` only at the end, and only when `LIBF.LIB` is on the logged drive or on A:.
+
+A program that uses the Am9511A includes `am9511.h` and links `LIB9511.LIB` before `LIBF.LIB`:
+
+```
+C -V -O -IH: -L9511 -LF I:PROG.C
+```
+
+`-L9511` is the short name of `LIB9511.LIB`. Put both library switches at the end. The driver normally erases the `.OBJ` and the `$CTMP*` files. If an object file remains on H:, erase it. A compile can also leave `$$EXEC.$$$` on the source drive. Erase that file. Leave `$EXEC.COM` on H:.
 
 The CCP folds a command line to upper case. A `-D` name that must stay in lower case has to come from the `C` prompt or from a redirected file. With no arguments, `C` prompts. End a line with `\` to continue. The command line holds about 127 characters.
 
@@ -146,8 +154,8 @@ After a good compile the driver deletes `$CTMP1.$$$` through `$CTMP5.$$$`, `$L.O
 ## Do not
 
 - Do not compile on an 8085 machine. This driver requires a Z80.
-- Do not install `C309.COM` as `C.COM`.
+- Do not install `C309.COM` or `C-ORIG.COM` as `C.COM`.
 - Do not type `LINK`. The linker on this disk is `LINQ`.
 - Do not omit `-IH:` for a system header. The default prefix `0:A:` does not hold the H: headers.
-- Do not put `-LF` anywhere except the end of the line.
+- Do not put `-LF` or `-L9511` anywhere except the end of the line.
 - Do not leave the product on H:. Copy it to I: and erase the H: copy.

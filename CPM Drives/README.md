@@ -9,7 +9,7 @@ __`ls`__ lists these files when they are stored on the FAT volume. __`cd`__ and 
 
 ```
 ----A 2020/04/26 12:19   8388608  BBCBASIC.CPM
-----A 2026/11/30 19:36   8388608  HITECHC.CPM
+----A 2026/11/30 19:45   8388608  HITECHC.CPM
 ----A 2024/02/26 07:08   8388608  ITDARK.CPM
 ----A 2020/04/26 12:20   8388608  MSBASCOM.CPM
 ----A 2020/04/26 12:20   8388608  MSCOBOL.CPM
@@ -154,23 +154,26 @@ MERGE   .BBC   4k : READ    .ME    4k : SORT    .BBC   4k : SORTREAL.BBC   4k
 ```
 
 ```
-$EXEC   .COM   4k : ASSERT  .H     4k : C309    .COM  20k : C309-21 .COM  28k
-CGEN    .COM  44k : CONIO   .H     4k : CPM     .H     8k : CPP     .COM  28k
-CREF    .COM  20k : CRTCPM  .OBJ   4k : CTYPE   .H     4k : DEBUG   .COM  16k
-DEHUFF  .COM  12k : DRTCPM  .OBJ   4k : ERRNO   .H     4k : EXEC    .H     4k
-FLOAT   .H     4k : HITECH  .H     4k : HTC-BIN .LBR 520k : LIBC    .LIB 108k
-LIBF    .LIB  44k : LIBOVR  .LIB   4k : LIBR    .COM  20k : LIMITS  .H     4k
-LINQ    .COM  32k : LOCALE  .H     4k : MATH    .H     4k : N-BODY  .C     8k
-NRTCPM  .OBJ   4k : NULU    .COM  16k : OBJTOHEX.COM  24k : OPTIM   .COM  28k
-OPTIONS .      4k : OVERLAY .H     4k : P1      .COM  40k : RRTCPM  .OBJ   4k
-SETJMP  .H     4k : SIGNAL  .H     4k : STAT    .H     4k : STDARG  .H     4k
-STDDEF  .H     4k : STDINT  .H     4k : STDIO   .H     4k : STDLIB  .H     4k
+$EXEC   .COM   4k : AM9511  .H     4k : ASSERT  .H     4k : C-ORIG  .COM  20k
+C309    .COM  20k : C309-21 .COM  28k : CGEN    .COM  44k : CONIO   .H     4k
+CPM     .H     8k : CPM     .HUF  32k : CPP     .COM  28k : CREF    .COM  20k
+CRTCPM  .OBJ   4k : CTYPE   .H     4k : DEBUG   .COM  16k : DEHUFF  .COM  12k
+DRTCPM  .OBJ   4k : ERRNO   .H     4k : EXEC    .H     4k : FLOAT   .H     4k
+FLOAT   .HUF  24k : GEN     .HUF  28k : HITECH  .H     4k : HTC-BIN .LBR 752k
+HTC-INS .SUB   4k : HUFF    .HUF  12k : HUFFORIG.HUF  12k : LIB9511 .LIB   8k
+LIBC    .LIB 108k : LIBCORIG.LIB  60k : LIBF    .LIB  44k : LIBFORIG.LIB  28k
+LIBOVR  .LIB   4k : LIBR    .COM  20k : LIMITS  .H     4k : LINQ    .COM  32k
+LOCALE  .H     4k : MATH    .H     4k : N-BODY  .C     8k : NRTCPM  .OBJ   4k
+NULU    .COM  16k : OBJTOHEX.COM  24k : OPTIM   .COM  28k : OPTIONS .      4k
+OVERLAY .H     4k : P1      .COM  40k : RRTCPM  .OBJ   4k : SETJMP  .H     4k
+SIGNAL  .H     4k : STAT    .H     4k : STDARG  .H     4k : STDDEF  .H     4k
+STDINT  .H     4k : STDIO   .H     4k : STDIO   .HUF  24k : STDLIB  .H     4k
 STRING  .H     4k : SYMTOAS .COM  16k : SYS     .H     4k : TIME    .H     4k
 UNIXIO  .H     4k : ZAS     .COM  40k
-         Drive B0   Files: 50/1192k   Free: 6936k 
+         Drive B0   Files: 62/1680k   Free: 6448k 
 ```
 
-The compiler passes on this container are v3.09-21. `C309-21.COM` is that driver. `CPP.COM`, `P1.COM`, `CGEN.COM`, `OPTIM.COM`, `ZAS.COM`, `LINQ.COM`, and the other compiler programs match tag `v3.09-21` of [HI-TECH Z80 C](https://github.com/agn453/HI-TECH-Z80-C). Those bytes are unchanged on upstream master. `CRTCPM.OBJ`, `NRTCPM.OBJ`, and `RRTCPM.OBJ` are the v3.09-21 startup objects. `LIBC.LIB`, `LIBF.LIB`, and the headers those libraries use are the later repaired copies. `HTC-BIN.LBR` holds the same programs, libraries, and headers. `ERRNO.H` and `LOCALE.H` are new on this container.
+The compiler passes on this container are v3.09-21. `C309-21.COM` is that driver. `CPP.COM`, `P1.COM`, `CGEN.COM`, `OPTIM.COM`, `ZAS.COM`, `LINQ.COM`, and the other compiler programs match tag `v3.09-21` of [HI-TECH Z80 C](https://github.com/agn453/HI-TECH-Z80-C). Those bytes are unchanged on upstream master. `CRTCPM.OBJ`, `NRTCPM.OBJ`, and `RRTCPM.OBJ` are the v3.09-21 startup objects. `LIBC.LIB`, `LIBF.LIB`, and the headers those libraries use are the later repaired copies. `AM9511.H` and `LIB9511.LIB` are the Am9511A math library. `C-ORIG.COM` is the original driver. `LIBCORIG.LIB` and `LIBFORIG.LIB` are the original libraries. `CPM.HUF`, `FLOAT.HUF`, `GEN.HUF`, `STDIO.HUF`, `HUFF.HUF`, and `HUFFORIG.HUF` are the Huffman source archives. `HTC-INS.SUB` is the CP/M-Plus install script. `HTC-BIN.LBR` packs that set, except `DEHUFF.COM`, `N-BODY.C`, and `NULU.COM`. `ERRNO.H` and `LOCALE.H` are new on this container.
 
 These repairs are in that library:
 
