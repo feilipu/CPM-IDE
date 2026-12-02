@@ -830,8 +830,8 @@ static void test_io(void)
     expect("seq_w0 FAIL", call(21) == 0 && fcb[32] == 1 && fcb[15] == 1 && fcb[14] == 0);
     expect("seq_w1 FAIL", call(21) == 0 && fcb[32] == 2 && fcb[15] == 2);
     expect("seq_w2 FAIL", call(21) == 0 && fcb[32] == 3 && fcb[15] == 3);
-    /* The directory keeps the first record until close. */
-    expect("seq_dir FAIL", slot(0)[26] == 2 && slot(0)[28] == 128 && slot(0)[29] == 0 &&
+    /* Three records, published as 384 bytes. */
+    expect("seq_dir FAIL", slot(0)[26] == 2 && slot(0)[28] == 0x80 && slot(0)[29] == 1 &&
            (slot(0)[11] & 0x20) == 0x20);
     fcb[32] = 0;
     rc = call(20);
@@ -867,7 +867,7 @@ static void test_io(void)
     fill_dma(0x22);
     for (i = 0; i < 4; i++)
         expect("frag_b FAIL", call(21) == 0);
-    expect("frag_sz FAIL", fcb[32] == 8 && slot(0)[28] == 128 && slot(0)[29] == 0);
+    expect("frag_sz FAIL", fcb[32] == 8 && slot(0)[28] == 0 && slot(0)[29] == 4);
     expect("frag_fat FAIL", ram_image[516] == 4 && ram_image[517] == 0 &&
            ram_image[518] == 0xFF && ram_image[520] == 0xFF && ram_image[521] == 0xFF);
     fcb[32] = 0;

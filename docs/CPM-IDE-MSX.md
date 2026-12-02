@@ -414,7 +414,7 @@ Attribute map, function 30 and the dirent. Matching ignores bit 7. The bits are 
 
 Directory byte 13 is the FAT creation-time tenths field. Function 30 does not write it, and search does not publish it.
 
-The archive bit, FAT attribute `0x20`, is set when a write allocates the file's first cluster, and again when a sequential write fills an extent. Any other record does not set it, and close does not set it. That bit is not copied into T3'. Delete of a T1' file takes the fatal File R/O path (`CHKROFL`): print, wait for any console character, then warm boot. It does not return `0FFh`. The same path is used for a write to a T1' file and for a rename of one.
+The archive bit, FAT attribute `0x20`, is set when a write extends the file, when a new chain is published, and when a sequential write fills an extent. A rewrite that does none of those leaves it, and close does not set it. That bit is not copied into T3'. Delete of a T1' file takes the fatal File R/O path (`CHKROFL`): print, wait for any console character, then warm boot. It does not return `0FFh`. The same path is used for a write to a T1' file and for a rename of one.
 
 ## User number
 

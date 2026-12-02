@@ -3275,13 +3275,12 @@ zg_have:
     call    add_offb                ;fatwin plus the byte offset
     pop     bc                      ;count
     push    bc                      ;count across the fill
-    xor     a                       ;zero
 zg_z:
-    ld      (hl+),a                 ;clear one byte and step
+    ld      (hl),0                  ;clear one byte; A is the count
+    inc     hl                      ;step
     dec     bc                      ;one fewer
     ld      a,b                     ;bytes left
     or      c                       ;Z when the slice is done
-    ld      a,0                     ;A stays 0; flags stay from the OR
     jp      nz,zg_z                 ;clear another gap byte
     ld      a,1                     ;dirty window, or a new cluster
     ld      (fat_wflag),a           ;store window is dirty
@@ -3377,8 +3376,12 @@ xfer_write:
 
 ;
 ; Size becomes the end of this record when that is past the old size.
-; The directory is written when the chain is new, and when a sequential
-; write fills an extent. Sync failure is A = 3.
+; A grown size is published before this call returns. The open cache
+; remembers one file. Another file drops io_size, and the next write
+; reloads the directory. A stale size makes zero_gap erase every byte
+; from that size up to the new record. A rewrite that does not grow
+; still waits, except a new chain and a sequential write of CR 127.
+; Sync failure is A = 3.
 ;
 dir_update:
     call    end128                  ;io_end = io_fptr + 128
@@ -3396,6 +3399,8 @@ dir_update:
     ld      (de+),a                 ;store and step
     ld      a,(hl)                  ;size byte 3
     ld      (de),a                  ;store
+    jp      du_do                   ;directory size matches the bytes on disk
+
 du_keep:
     ld      a,(io_new)              ;set when the start cluster was allocated
     or      a                       ;a new chain publishes below
