@@ -98,7 +98,7 @@ A C source typed through ED is stored in upper case with CR/LF. This CPP reports
 | --- | --- | --- |
 | MBASIC 5.21 | works | 36408 bytes free. `PRINT 2+2` printed `4`. `SYSTEM` to `E>`. Also on M: as `E:MBASIC` |
 | MBAS85 5.29 | works | Same `PRINT 2+2` result. `SYSTEM` |
-| BBC BASIC 3.00 | works | `PRINT 2+2` printed `4`. `*BYE` to `E>`. Prompt is `>` |
+| BBC BASIC 5.00 | works | Replaced the 3.00 file on the board. XMODEM stored 148 records. Banner `BBC BASIC (Z80) Version 5.00`. `PRINT 2+2` printed `4`. `*BYE` to `E>`. `WHATSNEW.TXT` stored 22 records. `A:MD5` is not on this disk |
 | ZBASIC 3.03 | loads | Menu and `ZBasic Ready` seen. `QUIT` returns to `E>`. No `PRINT` was captured. Do not re-enter |
 | BRUN 5.30 | works | Copyright banner, back at `E>` |
 | SAMPLE | works | `This is an example of BASIC-80` |

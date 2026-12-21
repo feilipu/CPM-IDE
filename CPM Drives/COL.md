@@ -4,7 +4,7 @@ Directories A: through P: for the Z80 CP/M 2.2 ROM. Copy them under one parent a
 
 A `*` in the Board column means that program was started on the RC2014 SIO PATA board. A star is not a pass. The console result is in `BOARD.md`.
 
-777 files, 220 COM programs, 162 started on the board.
+778 files, 220 COM programs, 162 started on the board.
 
 | Drive | Files | Bytes | COM | Started |
 | --- | ---: | ---: | ---: | ---: |
@@ -12,7 +12,7 @@ A `*` in the Board column means that program was started on the RC2014 SIO PATA 
 | B | 45 | 600704 | 31 | 30 |
 | C | 62 | 1567662 | 17 | 12 |
 | D | 20 | 176768 | 5 | 3 |
-| E | 47 | 404224 | 16 | 16 |
+| E | 48 | 411029 | 16 | 16 |
 | F | 42 | 367872 | 11 | 11 |
 | G | 118 | 886784 | 10 | 9 |
 | H | 68 | 448640 | 7 | 6 |
@@ -224,9 +224,9 @@ BDS C 1.60. `CCONFIG.COM` was not started. It saves a terminal setup.
 
 ## E:
 
-BASIC-80 5.21, BASCOM, BBC BASIC 3.00, BASIC-85 5.29, and ZBASIC 3.03. ZBASIC reached `ZBasic Ready`. No PRINT was captured.
+BASIC-80 5.21, BASCOM, BBC BASIC (Z80) 5.00, BASIC-85 5.29, and ZBASIC 3.03. ZBASIC reached `ZBasic Ready`. No PRINT was captured. `BBCBASIC.COM` is version 5.00 from `BBCZ80V5` `B/0/BBCBASIC.COM`. On the board it printed `Version 5.00`, `PRINT 2+2` printed `4`, and `*BYE` returned to `E>`. The other BBC files are the 3.00 set named in `CRCKLIST.CRC`. `WHATSNEW.TXT` is the v5 feature list. `BBCTUBE.COM` and the RunCPM disk were not copied.
 
-47 files, 404224 bytes. 16 of 16 COM programs were started.
+48 files, 411029 bytes. 16 of 16 COM programs were started.
 
 | File | Board | Bytes | From |
 | --- | :---: | ---: | --- |
@@ -236,7 +236,7 @@ BASIC-80 5.21, BASCOM, BBC BASIC 3.00, BASIC-85 5.29, and ZBASIC 3.03. ZBASIC re
 | `BASCOM.HLP` |  | 14976 | MSBASCOM:BASCOM.HLP |
 | `BASCOM2.HLP` |  | 29312 | MSBASCOM:BASCOM2.HLP |
 | `BASLIB.REL` |  | 24960 | MSBASCOM:BASLIB.REL |
-| `BBCBASIC.COM` | * | 14848 | BBCBASIC:BBCBASIC.COM |
+| `BBCBASIC.COM` | * | 18944 | BBCZ80V5:B/0/BBCBASIC.COM |
 | `BBCBASIC.TXT` |  | 15360 | BBCBASIC:BBCBASIC.TXT |
 | `BBCDIST.MAC` |  | 4352 | BBCBASIC:BBCDIST.MAC |
 | `BRUN.COM` | * | 15488 | MSBASCOM:BRUN.COM |
@@ -275,6 +275,7 @@ BASIC-80 5.21, BASCOM, BBC BASIC 3.00, BASIC-85 5.29, and ZBASIC 3.03. ZBASIC re
 | `SAMPLE.REL` |  | 256 | MSBASCOM:SAMPLE.REL |
 | `SORT.BBC` |  | 1920 | BBCBASIC:SORT.BBC |
 | `SORTREAL.BBC` |  | 2048 | BBCBASIC:SORTREAL.BBC |
+| `WHATSNEW.TXT` |  | 2709 | BBCZ80V5:B/0/WHATSNEW.TXT |
 | `ZBASIC.COM` | * | 24704 | ZBASIC 3.03 |
 | `ZBASIC.HLP` |  | 33536 | ZBASIC 3.03 |
 
