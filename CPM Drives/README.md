@@ -2,6 +2,12 @@
 
 This directory contains example container files stored as compressed zip files. Each file is 8388608 bytes. Read and extract them on the host with cpmtools. The ROM command `cpm` mounts FAT directories. It does not mount these files. Use `CPMIDE.CFG`, or directories named `A` through `P` under one parent. [Getting started](../docs/getting-started.md) explains both.
 
+## COL.zip
+
+`COL.zip` is not an 8 MB container image. It is directories `A` through `P` of ordinary CP/M files. Unzip it and mount the parent with `cpm /col`, or copy those directories onto the card under one folder and mount that folder.
+
+`COL.md` is the contents list. The same file is stored at `COL.md` inside the zip, and the copy in this directory matches it. A `*` in the Board column means that program was started on an RC2014 Z80 SIO PATA board. A star is not a pass. `BOARD.md` in this directory is the console result, and the same file is inside the zip. `README.md` inside the zip is the drive map.
+
 On the current ROM the shell follows a file's cluster chain, so a file that occupies more than one run needs no separate fragmentation check. On v2.6 each container file has to be one contiguous run of clusters. The four files mounted together do not have to form one contiguous unit.
 
 __`ls`__ lists these files when they are stored on the FAT volume. __`cd`__ and __`pwd`__ move through sub-directories. To run the programs inside a container file, extract that file into a letter directory. Start CP/M with `cpm` and a `CPMIDE.CFG` line for that directory, or with `cpm <directory>` when the directory's children are named `A` through `P`.
