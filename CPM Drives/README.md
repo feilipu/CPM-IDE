@@ -8,7 +8,7 @@ This directory contains example container files stored as compressed zip files. 
 
 `COL.md` is the contents list. The same file is stored at `COL.md` inside the zip, and the copy in this directory matches it. A `*` in the Board column means that program was started on an RC2014 Z80 SIO PATA board. A star is not a pass. `BOARD.md` in this directory is the console result, and the same file is inside the zip. `README.md` inside the zip is the drive map.
 
-`E:BBCBASIC.COM` in `COL.zip` is BBC BASIC (Z80) 5.00. On the board it printed `Version 5.00`, `PRINT 2+2` printed `4`, and `*BYE` returned to `E>`. The other BBC files are the 3.00 set named in `CRCKLIST.CRC`. `BBCTUBE.COM` and the RunCPM disk were not included.
+`E:BBCBASIC.COM` in `COL.zip` is BBC BASIC (Z80) 5.00. On the board it printed `Version 5.00`, `PRINT 2+2` printed `4`, and `*BYE` returned to `E>`. The zip also holds `FORTEST.BBC`, `FILETEST.BBC`, and `INT32TST.BBC`. Each was chained on the board and printed its completed line. The other BBC files are the 3.00 set named in `CRCKLIST.CRC`. `BBCTUBE.COM` and the RunCPM disk were not included.
 
 On the current ROM the shell follows a file's cluster chain, so a file that occupies more than one run needs no separate fragmentation check. On v2.6 each container file has to be one contiguous run of clusters. The four files mounted together do not have to form one contiguous unit.
 
