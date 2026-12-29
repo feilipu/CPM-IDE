@@ -319,6 +319,30 @@ static int con_is(const char *s, unsigned len)
     return 1;
 }
 
+static void put_hex(unsigned v)
+{
+    unsigned n;
+
+    n = (v >> 4) & 15;
+    putchar((int)(n < 10 ? '0' + n : 'a' + n - 10));
+    n = v & 15;
+    putchar((int)(n < 10 ? '0' + n : 'a' + n - 10));
+}
+
+static void put_u(unsigned v)
+{
+    char b[5];
+    unsigned i;
+
+    i = 5;
+    do {
+        b[--i] = (char)('0' + (v % 10));
+        v /= 10;
+    } while (v && i);
+    while (i < 5)
+        putchar(b[i++]);
+}
+
 static void expect_con(const char *name, const char *s, unsigned len)
 {
     unsigned n;
@@ -329,10 +353,13 @@ static void expect_con(const char *name, const char *s, unsigned len)
     fails++;
     puts(name);
     n = con_out_n();
-    printf(" console %u:", n);
-    for (i = 0; i < n && i < 48; i++)
-        printf(" %02x", con_out(i));
-    puts("");
+    putchar(' ');
+    put_u(n);
+    for (i = 0; i < n && i < 48; i++) {
+        putchar(' ');
+        put_hex(con_out(i));
+    }
+    putchar('\n');
 }
 
 static void push_keys(const unsigned char *keys, unsigned n)
@@ -407,7 +434,7 @@ static void test_open(void)
     rc = call(15);
     expect("open_rc FAIL", rc != 0xFF && fcb[15] == 1 && fcb[14] == 0x80);
     expect("open_keep FAIL", fcb[0] == 0 && fcb[12] == 0 && fcb[13] == 0 && fcb[32] == 0x5A);
-    expect("open_al FAIL", fcb[16] == 0 && fcb[31] == 0);
+    expect("open_al FAIL", fcb[16] == 1 && fcb[17] == 0 && fcb[31] == 0);
     expect("open_name FAIL", memcmp(fcb + 1, "README  TXT", 11) == 0);
     ab = bdos_ab(15, (unsigned)fcb);
     expect("open_ab FAIL", ab == bdos_hl && ab != 0xFF && ab <= 3);
@@ -773,7 +800,7 @@ static int dma_head(unsigned char v, unsigned n)
             return 0;
     }
     for (; i < 128; i++) {
-        if (dma[i] != 0)
+        if (dma[i] != 0x1A)
             return 0;
     }
     return 1;
@@ -1402,7 +1429,7 @@ static void test_dir_after_walk(void)
     clear_fcb();
     set_name("???????????");
     n = count_search();
-    expect("walk_dir48_after_miss FAIL", n == 48);
+    expect("walk_dir48_after_mis FAIL", n == 48);
 
     clear_fcb();
     set_name("SD      COM");
@@ -1465,9 +1492,7 @@ int main(void)
     test_editor();
 
     expect("sp_bad FAIL", sp_bad == 0);
-    if (fails)
-        printf("BDOS_DISK_BAD %d\n", fails);
-    else
+    if (!fails)
         puts("BDOS_DISK_OK");
     return fails ? 1 : 0;
 }

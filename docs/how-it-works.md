@@ -40,7 +40,7 @@ The addresses that do not depend on the CPU are the same on all seven ROMs. The 
 | Stub RAM: staged FCB, record, line, stack | `$F492`–`$F6F4` | `$F4C1`–`$F723` |
 | BDOS stack | `$F6E8` | `$F717` |
 | Disk variables | `$F750`–`$F7C6` | the same |
-| FAT volume, directory cursors, `fatwin` | `$F7D0`–`$FA84` | the same |
+| FAT volume, directory cursors, `fatwin` | `$F7D0`–`$FA85` | the same |
 | BIOS jump table | `$FB00` | `$FB00` |
 
 The 8085 stub is longer because `copy_mem` lives in it. A copy has to run while the window is RAM, and the 8085 has no `ldir`. The Z80 stub uses `ldir`. The disk half in the ROM copies fixed lengths on the 8085: 128, 32, and 11 bytes, and the caller finishes a 36-byte search image with four bytes. A short read still uses `copy_mem`. The Z80 disk half uses `ldir`, and a four-byte field is four `ldi`. The stack grows down from `$F6E8` on the Z80 and from `$F717` on the 8085. Disk variables begin at `$F750` on both. The bytes between the stub RAM and `$F750` are unused. That gap is smaller than the 128-byte copy block, so the block stays in the CCP, inside the TPA, and does not push `0006h` down. `fatwin` is the 512-byte sector window, at `$F830`. The sixteen drive clusters, A: through P:, are the first 64 bytes of the FAT block.
@@ -70,17 +70,17 @@ The burned image has to hold all of this at once:
 - the IDE or Compact Flash driver
 - the stored CCP, BDOS stub, and BIOS
 
-A binary over 32768 bytes is rejected. On the 8085 the code also has to finish by `$7F81`. The largest image is Z80 PATA SIO, 32767 bytes. That leaves 1 byte, the smallest slack of the seven. The 8085 PATA image ends its code at `$7DB1`, 464 bytes below `$7F81`.
+A binary over 32768 bytes is rejected. On the 8085 the code also has to finish by `$7F81`. The largest image is Z80 PATA SIO, 32752 bytes. That leaves 16 bytes, the smallest slack of the seven. The 8085 PATA image ends its code at `$7BD8`, 937 bytes below `$7F81`.
 
 | Product | Bytes | Code end | Left in the 32 KiB |
 | --- | ---: | ---: | ---: |
-| Z80 CF ACIA | 32016 | `$7C6B` | 752 |
-| Z80 CF UART | 32430 | `$7DE0` | 338 |
-| Z80 CF SIO | 32622 | `$7E9F` | 146 |
-| Z80 PATA SIO | 32767 | `$7F2F` | 1 |
-| 8085 CF ACIA | 31927 | `$7C58` | 841 |
-| 8085 CF UART | 32125 | `$7D1E` | 643 |
-| 8085 PATA UART | 32272 | `$7DB1` | 496 |
+| Z80 CF ACIA | 32001 | `$7C5C` | 767 |
+| Z80 CF UART | 32415 | `$7DD1` | 353 |
+| Z80 CF SIO | 32607 | `$7E90` | 161 |
+| Z80 PATA SIO | 32752 | `$7F20` | 16 |
+| 8085 CF ACIA | 31454 | `$7A7F` | 1314 |
+| 8085 CF UART | 31652 | `$7B45` | 1116 |
+| 8085 PATA UART | 31799 | `$7BD8` | 969 |
 
 The shell stayed in every image. So did `xget`, the CCP, and both FAT types. The fit is what decided that the disk BDOS and mini-FAT live in the ROM rather than in a second bank or in the TPA.
 
@@ -137,9 +137,9 @@ The public C header is `common/fatfs.h`. The calls, and the cases mini-FAT refus
 
 Console, reader, punch, list, IOBYTE, version, the current drive, the DMA address, and the user number run in the stub. Function 10 pages once, as the serial section says. Any other disk function pages the ROM in and runs the matching routine next to mini-FAT. The ROM routine returns HL. The stub publishes that word and pages RAM back.
 
-A CP/M file on the card is one FAT directory entry: the 8.3 name, the attribute, the start cluster, and the size. The FCB the program holds is filled from that entry. It is not stored as a 32-byte CP/M extent. The sixteen allocation bytes in the FCB are zeros. `DIR` lists the name. `STAT`'s per-file size column reads those zeros and looks empty. Function 35 returns the size. Read and write use the cluster chain. A write keeps the new length in memory. A write that extends the file stores the directory size before it returns. A rewrite that does not extend stores the directory when a new chain is published, and when a sequential write fills an extent. Close stores the final length when bit 7 of `S2` is clear and this extent is the last one. The length is the FCB extent and record count. A count past the last committed cluster is stored as written, and a later read of that tail returns end of file. An earlier extent leaves a longer directory size alone. Until one of those writes, function 35, `DIR`, and another open show the length already on the volume. Filling an extent used to leave that length at the first record, because close then only looked the name up. Rename of a read-only file used to change the name. It now takes the fatal file read-only path, and the name stays.
+A CP/M file on the card is one FAT directory entry: the 8.3 name, the attribute, the start cluster, and the size. The FCB the program holds is filled from that entry. It is not stored as a 32-byte CP/M extent. The sixteen allocation bytes are an accounting map for `STAT`. Each extent stores `ceil(RC/16)` block numbers, from `1 + extent*8`. A record count of 0 leaves them zero. The numbers can repeat across files. They are not card addresses. `DIR` lists the name. `STAT` counts each nonzero word as one 2 KB block. Function 35 returns the FAT size. Function 27 returns the free space. Read and write use the cluster chain. A write keeps the new length in memory. A write that extends the file stores the directory size before it returns. A rewrite that does not extend stores the directory when a new chain is published, and when a sequential write fills an extent. Close stores the final length when bit 7 of `S2` is clear and this extent is the last one. The length is the FCB extent and record count. A count past the last committed cluster is stored as written, and a later read of that tail returns end of file. An earlier extent leaves a longer directory size alone. Until one of those writes, function 35, `DIR`, and another open show the length already on the volume. Filling an extent used to leave that length at the first record, because close then only looked the name up. Rename of a read-only file used to change the name. It now takes the fatal file read-only path, and the name stays.
 
-The disk is told as 8 MB even when the card is larger. Free space, function 27, builds its 512-byte allocation vector in `fatwin` and returns that address. The vector is valid until the next disk call, which needs the window for a real sector. Keeping the vector there, instead of reserving 512 bytes under `0006h`, is worth 512 bytes of TPA for every program, including the ones that never ask. The count is the smaller of the free clusters on the card, capped at 8 MB, and the space not yet used by files on that letter. An empty letter on a large card reports 8192k. Each file reduces the figure by its size, rounded up to 2 KB. User 0 is the only user that can see or create files. The directory has no user field.
+The disk is told as 8 MB even when the card is larger. Free space, function 27, builds its 512-byte allocation vector in `fatwin` and returns that address. One zero byte follows that vector, so a `SURVEY` read past DSM 4095 stays clear. The vector is valid until the next disk call, which needs the window for a real sector. Keeping the vector there, instead of reserving 512 bytes under `0006h`, is worth 512 bytes of TPA for every program, including the ones that never ask. The count is the smaller of the free clusters on the card, capped at 8 MB, and the space not yet used by files on that letter. An empty letter on a large card reports 8192k. Each file reduces the figure by its size, rounded up to 2 KB. User 0 is the only user that can see or create files. The directory has no user field.
 
 The full return for each call is [The CP/M 2.2 BDOS](bdos.md).
 

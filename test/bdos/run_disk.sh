@@ -61,7 +61,10 @@ run_cpu() {
         rm -rf "$job"
         mkdir -p "$job"
         cp "$HERE/mmap.inc" "$job/mmap.inc"
-        ( cd "$job" && zcc +test -clib=8085 -m8085 -compiler=80cc -vn -m \
+        # 80cc inlines a short memcpy. A literal in $7131-$7892 is ROM.
+        # An inline copy reads the RAM at that address. The library call
+        # uses asm_memcpy, and that copy reads those bytes from the ROM.
+        ( cd "$job" && IR_OFF=mem-inline-808x zcc +test -clib=8085 -m8085 -compiler=80cc -vn -m \
             -DVEC_SUB \
             -Ca-DBDOS_NO_DEBLOCK \
             -Ca-DBDOS_DISK_RAM \
@@ -81,6 +84,7 @@ run_cpu() {
         # BDOS_NO_DEBLOCK omits the v2.6 deblock cells. This harness
         # does not link bios_disk. SP=0 keeps the stack above BSS.
         # The default +test stack is $FF00, and BSS now ends past it.
+        # The image must end by about 65000 bytes. printf fills that gap.
         ( cd /tmp && zcc +test -vn -m -DVEC_SUB \
             -Ca-DBDOS_NO_DEBLOCK \
             -pragma-define:REGISTER_SP=0 \

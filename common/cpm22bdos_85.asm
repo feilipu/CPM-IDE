@@ -1439,26 +1439,22 @@ sy_z:
     jp      nz,sy_z                 ;count is not finished: clear the rest of the entry
     ld      hl,(dir_ptr)            ;directory entry
     ld      de,ent_buf+1            ;address of scratch name
-    ld      b,11                    ;11-byte name
-sy_nm:
-    ld      a,(hl)                  ;directory name byte
-    ld      c,b                     ;count aside
-    ld      b,a                     ;name byte aside
-    ld      a,c                     ;count back
-    cp      11                      ;still the first name byte?
-    ld      a,b                     ;name byte
-    ld      b,c                     ;count back
-    jp      nz,sy_bit               ;drop attribute bit 7
+    ld      a,(hl+)                 ;first name byte
     cp      $05                     ;deleted mark stored as 05?
     jp      nz,sy_bit               ;first byte is not 05: drop attribute bit 7
     ld      a,$E5                   ;deleted mark compares as E5
     jp      sy_st                   ;store the folded name byte
+
 sy_bit:
     and     $7F                     ;drop bit 7
 sy_st:
     ld      (de+),a                 ;name byte into the image
-    inc     hl                      ;next directory byte
-    dec     b                       ;eleven name bytes
+    ld      b,10                    ;the other ten name bytes
+sy_nm:
+    ld      a,(hl+)                 ;directory name byte
+    and     $7F                     ;drop bit 7
+    ld      (de+),a                 ;name byte into the image
+    dec     b                       ;name bytes left
     jp      nz,sy_nm                ;count is not finished: next name byte
 sy_attr:
     ld      hl,(dir_ptr)            ;directory entry
@@ -1484,12 +1480,37 @@ sy_ex:
     pop     af                      ;RC, or 0 when this extent is past EOF
     push    de                      ;destination stays
     ld      (ent_buf+15),a          ;store scratch RC
+    ld      e,a                     ;RC, shr5 keeps DE
     ld      a,c                     ;extent low byte
     and     $1F                     ;low 5 bits
     ld      (ent_buf+12),a          ;store scratch EX
     call    shr5                    ;extent >> 5
     and     $7F                     ;drop bit 7
     ld      (ent_buf+14),a          ;store scratch S2
+    ld      a,e                     ;RC
+    or      a                       ;no records: the map stays zero
+    jp      z,sy_mv                 ;STAT skips a zero word
+    add     a,15                    ;ceil(RC/16)
+    rrca
+    rrca
+    rrca
+    rrca
+    and     $0F                     ;1..8 words in this extent
+    ld      hl,bc                   ;extent number
+    add     hl,hl                   ;*2
+    add     hl,hl                   ;*4
+    add     hl,hl                   ;*8
+    inc     hl                      ;1 + extent*8, never 0
+    ld      b,a                     ;word count
+    ld      de,ent_buf+16           ;allocation map
+sy_al:
+    ld      (de),hl                 ;little-endian block number
+    inc     de                      ;next map byte
+    inc     de
+    inc     hl                      ;next block number
+    dec     b                       ;words left
+    jp      nz,sy_al                ;one 2 KB block per word
+sy_mv:
     pop     de                      ;destination
     ld      hl,ent_buf              ;address of scratch entry
     jp      mv_32                   ;copy the 32-byte extent image
@@ -3344,20 +3365,21 @@ xr_short:
     sub     c                       ;bytes not copied
     jp      z,xr_ok                 ;short read is padded
     ld      b,a                     ;bytes still to pad
-    xor     a                       ;pad byte is zero
+    ld      a,$1A                   ;pad byte is Ctrl-Z
 xr_tail:
-    ld      (de+),a                 ;pad one byte with zero
+    ld      (de+),a                 ;pad one byte with 1Ah
     dec     b                       ;bytes still to pad
-    jp      nz,xr_tail              ;count is not finished: pad the rest with zero
+    jp      nz,xr_tail              ;count is not finished: pad the rest with 1Ah
     jp      xr_ok                   ;short read is padded
+
 xr_z128:
     ld      hl,bdos_rec             ;address of staged 128-byte record
     ld      b,128                   ;128-byte record
-    xor     a                       ;a zero record
+    ld      a,$1A                   ;Ctrl-Z fills a record past EOF
 xr_zl:
-    ld      (hl+),a                 ;one zero in the record
-    dec     b                       ;bytes still to clear
-    jp      nz,xr_zl                ;count is not finished: clear the rest of the record
+    ld      (hl+),a                 ;one 1Ah in the record
+    dec     b                       ;bytes still to fill
+    jp      nz,xr_zl                ;count is not finished: fill the rest of the record
 xr_ok:
     scf                             ;record is in bdos_rec
     ret

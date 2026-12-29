@@ -20,7 +20,7 @@ All seven products share one high map. The CCP origin differs by CPU because the
 | `0006h` | `$F206` | `$F206` |
 | BIOS | `$FB00` | `$FB00` |
 
-The Z80 CCP image is `$820` bytes, so `$E9E0` meets the stub. The 8085 image is `$880` bytes, so `$E980` meets the stub. The 32-byte CCP stack is the last bytes of each image, padded to `__COMMON_AREA_PHASE_BDOS`, and its top is the stub. `REGISTER_SP` sits at the CCP origin, and the shell stack stays below the CCP. The resident BDOS is on a page. Disk BSS is `$F750`–`$F7C6`. FAT BSS is `$F7D0`–`$FA84`, and the BIOS page is `$FB00`. The BIOS stack pad is 16 bytes. The canary word is its floor.
+The Z80 CCP image is `$820` bytes, so `$E9E0` meets the stub. The 8085 image is `$880` bytes, so `$E980` meets the stub. The 32-byte CCP stack is the last bytes of each image, padded to `__COMMON_AREA_PHASE_BDOS`, and its top is the stub. `REGISTER_SP` sits at the CCP origin, and the shell stack stays below the CCP. The resident BDOS is on a page. Disk BSS is `$F750`–`$F7C6`. FAT BSS is `$F7D0`–`$FA85`, and the BIOS page is `$FB00`. The BIOS stack pad is 16 bytes. The canary word is its floor.
 
 The transient program area runs from `$0100` up to FBASE. FBASE is the word at `0006h` (`$F206`, `jp fbase`). The CCP sits inside that range. A program may overwrite it. A jump to address 0 copies it back before the next prompt. It is not the ceiling.
 

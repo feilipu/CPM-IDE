@@ -398,9 +398,9 @@ Synthesized 32-byte dirent:
 | 13 | S1 | 0 |
 | 14 | S2 | extent >> 5, bit 7 clear in the directory image |
 | 15 | RC | records in this extent, 0..128 |
-| 16..31 | AL | zeros |
+| 16..31 | AL | `ceil(RC/16)` little-endian block numbers, from `1 + extent*8`. Zero when RC is 0 |
 
-AL stays zero. CCP DIR does not read it. `STAT afn` sums those bytes as block numbers, so its per-file size column reads empty until a later pass fills a non-overlapping map. Free space comes from function 27, which does not read AL. DOS Plus stored cluster and length in those 16 bytes; this BDOS does not, because a program that treats them as CP/M block numbers would compute a card address from them.
+Each nonzero word is one 2 KB block. `STAT` counts each nonzero word as one 2 KB block. CCP `DIR` does not read the map. Free space comes from function 27, which does not read AL. The numbers are not a reservation on the card. The same run can appear in every file. DOS Plus stored a cluster and a length in those 16 bytes. This BDOS does not. A program that treats the words as card addresses does not get a sector.
 
 Attribute map, function 30 and the dirent. Matching ignores bit 7. The bits are stored and returned.
 

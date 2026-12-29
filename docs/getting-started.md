@@ -50,7 +50,7 @@ The [CPM Drives](https://github.com/feilipu/CPM-IDE/tree/master/CPM%20Drives) di
 
 The [NGS Microshell](http://www.z80.eu/microshell.html) is on the system image as `SH`. The DRI CCP is in ROM, and a warm boot copies it back, so a CCP built to replace it does not stay. Type `SH` at the `A>` prompt. To start `SH` as CP/M boots, put that command in `A:$$$.SUB`. `SUBMIT` builds `A:$$$.SUB` from a `.SUB` script. The CCP runs that file when it starts, and again after a warm boot while the file is still on A:. A `.SUB` file under any other name stays on the disk until `SUBMIT` is run.
 
-A CP/M text file normally uses CR/LF. Old text utilities treat Ctrl-Z (`1Ah`) as the end of the text. A short file written on a PC without that byte can show padding when those utilities read it.
+A CP/M text file normally uses CR/LF. Old text utilities treat Ctrl-Z (`1Ah`) as the end of the text. A short read past the file size is filled with `1Ah`, so `TYPE` stops at the end of the text.
 
 How v2.6 mounted those images as drives, and the host `diskdef` used to build them, is in [CP/M-IDE v2.6](CPM-IDE-v2.6.md). `CPM Drives/DRI-CPM22` is already a set of ordinary files for this ROM.
 

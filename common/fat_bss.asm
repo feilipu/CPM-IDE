@@ -73,6 +73,7 @@ _cpm_dir_sclust:        defs 64     ;A: through P:, one start cluster each. 0 is
 _cpm_fat_vol:           defs 32
 _fatwin:
 fatwin:                 defs 512
+                        defs 1      ;SURVEY reads one byte past a 512-byte vector
 fat_winsect:            defs 4
 fat_wflag:              defs 1
 dir_sclust:             defs 4

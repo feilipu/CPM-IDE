@@ -845,8 +845,8 @@ vol_ready:
     ret
 vr_mount:
     call    open_void               ;a new mount drops the open file
-    call    fat_mount               ;carry is the mount result
-    ret
+    jp      fat_mount               ;carry is the mount result
+
 
 ;
 ; Mounted volume, user 0, and a mounted drive. Carry set to proceed.
@@ -1351,33 +1351,29 @@ synth:
     push    bc                      ;extent
     push    de                      ;destination
     ld      hl,ent_buf              ;scratch directory image
-    ld      (hl),0                  ;drive byte 0
-    ld      de,ent_buf+1            ;rest of the 32 bytes
-    ld      bc,31                   ;31 bytes
-    ldir                            ;clear EX, S2, RC and the map
+    ld      b,32                    ;32-byte directory entry
+    xor     a                       ;clear EX, S2, RC and the map
+sy_z:
+    ld      (hl+),a                 ;one more zero
+    djnz    sy_z                    ;the rest of the entry
     ld      hl,(dir_ptr)            ;the real directory entry
     ld      de,ent_buf+1            ;name starts at byte 1
-    ld      b,11                    ;eleven name bytes
-sy_nm:
-    ld      a,(hl)                  ;directory name byte
-    ld      c,b                     ;count aside
-    ld      b,a                     ;name byte aside
-    ld      a,c                     ;count back
-    cp      11                      ;the first byte is special
-    ld      a,b                     ;name byte
-    ld      b,c                     ;count back
-    jr      nz,sy_bit               ;bytes 2..11 go to the bit strip
+    ld      a,(hl+)                 ;first name byte
     cp      $05                     ;leading 05 is a stored E5
     jr      nz,sy_bit               ;not the deleted-mark escape
     ld      a,$E5                   ;show it as E5
     jr      sy_st                   ;store that first byte
+
 sy_bit:
     and     $7F                     ;attribute bit off the name
 sy_st:
     ld      (de+),a                 ;name byte into the image
-    inc     hl                      ;next directory byte
-    dec     b                       ;eleven name bytes
-    jr      nz,sy_nm                ;more of the name
+    ld      b,10                    ;the other ten name bytes
+sy_nm:
+    ld      a,(hl+)                 ;directory name byte
+    and     $7F                     ;attribute bit off
+    ld      (de+),a                 ;name byte into the image
+    djnz    sy_nm                   ;more of the name
 sy_attr:
     ld      hl,(dir_ptr)            ;directory entry
     ld      de,11                   ;attribute byte
@@ -1402,12 +1398,37 @@ sy_ex:
     pop     af                      ;RC, or 0 when this extent is past EOF
     push    de                      ;destination stays
     ld      (ent_buf+15),a          ;RC into the image
+    ld      e,a                     ;RC, shr5 keeps DE
     ld      a,c                     ;extent low byte
     and     $1F                     ;EX is the low 5 bits
     ld      (ent_buf+12),a          ;image EX
     call    shr5                    ;A = extent >> 5, the module
     and     $7F                     ;S2 bit 7 stays clear in the image
     ld      (ent_buf+14),a          ;image S2
+    ld      a,e                     ;RC
+    or      a                       ;no records: the map stays zero
+    jr      z,sy_mv                 ;STAT skips a zero word
+    add     a,15                    ;ceil(RC/16)
+    rrca
+    rrca
+    rrca
+    rrca
+    and     $0F                     ;1..8 words in this extent
+    ld      hl,bc                   ;extent number
+    add     hl,hl                   ;*2
+    add     hl,hl                   ;*4
+    add     hl,hl                   ;*8
+    inc     hl                      ;1 + extent*8, never 0
+    ld      b,a                     ;word count
+    ld      de,ent_buf+16           ;allocation map
+sy_al:
+    ld      a,l                     ;block number, low
+    ld      (de+),a                 ;little-endian word
+    ld      a,h                     ;block number, high
+    ld      (de+),a
+    inc     hl                      ;next block number
+    djnz    sy_al                   ;one 2 KB block per word
+sy_mv:
     pop     de                      ;destination
     ld      hl,ent_buf              ;image
     ld      bc,32                   ;32-byte extent
@@ -2544,7 +2565,7 @@ io_read:
     ld      de,io_size              ;file size
     call    cmp4                    ;carry when the cursor is still inside the file
     jp      nc,ret_a1               ;cursor at or past the size: return 1
-    call    xfer_read               ;fill bdos_rec, padding a short tail with 0
+    call    xfer_read               ;fill bdos_rec, padding a short tail with 1Ah
     jp      nc,ret_al               ;A from map_sector
     jp      seq_place               ;advance CR, or EX and S2
 
@@ -3199,21 +3220,21 @@ xr_cp:
     sub     c                       ;bytes not copied
     jr      z,xr_ok                 ;a full 128 needs no pad
     ld      hl,de                   ;DE is just past the copied bytes
-    ld      (hl),0                  ;first pad byte
+    ld      (hl),$1A                ;first pad byte is Ctrl-Z
     dec     a                       ;one fewer still to pad
-    jr      z,xr_ok                 ;that single zero was enough
-    ld      c,a                     ;remaining zeros
+    jr      z,xr_ok                 ;that single 1Ah was enough
+    ld      c,a                     ;remaining 1Ah bytes
     ld      b,0                     ;high byte 0
     inc     de                      ;past the first pad byte
     ldir                            ;the rest of the record
     jr      xr_ok                   ;done
 xr_z128:
     ld      hl,bdos_rec             ;staged record
-    ld      (hl),0                  ;a zero record
-    ld      de,hl                   ;source is the zero just stored
+    ld      (hl),$1A                ;Ctrl-Z fills a record past EOF
+    ld      de,hl                   ;source is the 1Ah just stored
     inc     de                      ;rest of the record
-    ld      bc,127                  ;127 more zeros
-    ldir                            ;clear the record
+    ld      bc,127                  ;127 more 1Ah bytes
+    ldir                            ;fill the record
 xr_ok:
     scf                             ;read assembled
     ret
